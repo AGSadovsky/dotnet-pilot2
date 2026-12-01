@@ -1,6 +1,6 @@
 ﻿namespace DotnetPilot2
 {
-    public class Player
+    public sealed class Player
     {
         private string _name;
 

@@ -1,6 +1,6 @@
 ﻿namespace DotnetPilot2
 {
-    public class Util(GameSettings gameSettings)
+    public sealed class Util(GameSettings gameSettings)
     {
         private GameSettings _gameSettings = gameSettings;
 

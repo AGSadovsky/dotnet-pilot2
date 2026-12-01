@@ -2,7 +2,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-internal class Program
+internal sealed class Program
 {
     [DllImport("Kernel32")]
     private static extern bool SetConsoleCtrlHandler(ConsoleCtrlDelegate handler, bool add);
@@ -20,7 +20,7 @@ internal class Program
 
     private static ConsoleCtrlDelegate? _consoleCtrlHandler;
 
-    private static void Main(string[] args)
+    private static async Task Main(string[] args)
     {
         Console.OutputEncoding = Encoding.UTF8;
         Console.InputEncoding = Encoding.UTF8;
@@ -35,43 +35,49 @@ internal class Program
         if (baseWord.IsValid())
         {
             Console.WriteLine(string.Format(Messages.BaseWordInfo, baseWord.Get()));
-            StartGame(baseWord.Get());
+            await StartGame(baseWord.Get());
         }
         else
             Console.WriteLine(Messages.InitialCriteriaError);
 
-        void StartGame(string validBaseWord)
+        async Task StartGame(string validBaseWord)
         {
             var dictionary = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { validBaseWord };
-            var baseWordLetters = baseWord.SplitIntoLetters();
+            var baseWordLetters = baseWord.SplitIntoLetters().ToList();
             var currentGameResult = new GameResult();
-            var archivedGameResults = currentGameResult.LoadStatistics();
+            var archivedGameResults = (await currentGameResult.LoadStatistics()).ToList();
 
             int currentPlayerId = 0;
             bool canContinueGame = true;
 
             bool isResultSaved = false;
-            Lock saveLock = new();
+            var saveLock = new SemaphoreSlim(1);
 
             void CheckUnexpectedApplicationShutDown()
             {
                 _consoleCtrlHandler = ctrlType =>
                 {
-                    SaveGameResults(currentPlayerId);
+                    SaveGameResults(currentPlayerId).GetAwaiter().GetResult();
                     return false;
                 };
 
                 SetConsoleCtrlHandler(_consoleCtrlHandler, true);
             }
 
-            void SaveGameResults(int loserId)
+            async Task SaveGameResults(int loserId)
             {
-                lock (saveLock)
+                await saveLock.WaitAsync();
+
+                try
                 {
                     if (isResultSaved) return;
                     isResultSaved = true;
 
-                    currentGameResult.SaveStatistics(new GameResult(players, dictionary, players[util.GetWinner(loserId)].GetName()));
+                    await currentGameResult.SaveStatistics(new GameResult(players, dictionary, players[util.GetWinner(loserId)].GetName()));
+                }
+                finally
+                {
+                    saveLock.Release();
                 }
             }
 
@@ -83,13 +89,22 @@ internal class Program
                 Console.WriteLine(string.Format(Messages.PlayerTurn, players[currentPlayerId].GetName()));
 
                 var consoleReader = new ConsoleReaderOnTimer(gameSettings.TimerDurationMs);
-                var userInput = new UserWord(consoleReader.ReadLine() ?? string.Empty);
+                string? input = consoleReader.ReadLine();
+
+                if (input is null)
+                {
+                    canContinueGame = false;
+                    Console.Write($"\n{Messages.TimeIsUp}");
+                    continue;
+                }
+
+                var userInput = new UserWord(input);
 
                 if (userInput.IsCommand())
                 {
                     util.ProcessUserCommand(userInput.Get(), dictionary, archivedGameResults, players);
                 }
-                else if (userInput.IsNotEmpty())//empty line produces TimeIsUp error - ToDo: fix
+                else
                 {
                     canContinueGame = userInput.IsValid(dictionary, baseWordLetters, out string errorMessage);
                     Console.Write(errorMessage);
@@ -97,14 +112,9 @@ internal class Program
                     if (canContinueGame)
                         currentPlayerId = util.GetNextPlayer(currentPlayerId);
                 }
-                else
-                {
-                    canContinueGame = false;
-                    Console.Write($"\n{Messages.TimeIsUp}");
-                }
             }
 
-            SaveGameResults(currentPlayerId);
+            await SaveGameResults(currentPlayerId);
             Console.Write($"\n{string.Format(Messages.PlayerLost, players[currentPlayerId].GetName())}");
         }
     }

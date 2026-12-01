@@ -2,7 +2,7 @@
 
 namespace DotnetPilot2
 {
-    public class ConsoleReaderOnTimer
+    public sealed class ConsoleReaderOnTimer
     {
         private int _timeoutMs;
         public ConsoleReaderOnTimer(int timeoutMs)

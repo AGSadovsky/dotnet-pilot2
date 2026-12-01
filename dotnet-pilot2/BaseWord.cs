@@ -1,6 +1,6 @@
 ﻿namespace DotnetPilot2
 {
-    public class BaseWord
+    public sealed class BaseWord
     {
         private string _baseWord;
         private GameSettings _gameSettings;
@@ -22,8 +22,8 @@
                 && _baseWord.Length <= _gameSettings.MaxWordLength
                 && _baseWord.All(char.IsLetter);
         }
-
-        public List<char> SplitIntoLetters()
+        
+        public IReadOnlyCollection<char> SplitIntoLetters()
         {
             return _baseWord.ToLower().ToList();
         }

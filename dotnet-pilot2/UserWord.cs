@@ -1,6 +1,6 @@
 ﻿namespace DotnetPilot2
 {
-    public class UserWord
+    public sealed class UserWord
     {
         private string _userWord;
 

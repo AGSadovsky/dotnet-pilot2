@@ -5,7 +5,7 @@ using System.Text.Unicode;
 
 namespace DotnetPilot2
 {
-    public class GameResult
+    public sealed class GameResult
     {
         [JsonPropertyName("gameId")]
         public string GameId { get; set; } = string.Empty;
@@ -38,29 +38,26 @@ namespace DotnetPilot2
             this.Winner = winner;
         }
 
-        public List<GameResult> LoadStatistics()
+        public async Task<IReadOnlyCollection<GameResult>> LoadStatistics()
         {
-            string json = string.Empty;
-
             try
             {
-                json = File.ReadAllText(_filePath);
-                return JsonSerializer.Deserialize<List<GameResult>>(json) ?? new List<GameResult>();
+                string json = await File.ReadAllTextAsync(_filePath);
+                return JsonSerializer.Deserialize<List<GameResult>>(json) ?? [];
             }
             catch (FileNotFoundException)
             {
-                return new List<GameResult>();
+                return [];  //Array.Empty<GameResult>();
             }
         }
 
-        public void SaveStatistics(GameResult currentGame)
+        public async Task SaveStatistics(GameResult currentGame)
         {
-            List<GameResult> gamesStatistics = LoadStatistics();
+            List<GameResult> gamesStatistics = (await LoadStatistics()).ToList();
             gamesStatistics.Add(currentGame);
 
             string updatedJson = JsonSerializer.Serialize(gamesStatistics, _options);
-            File.WriteAllText(_filePath, updatedJson);
+            await File.WriteAllTextAsync(_filePath, updatedJson);
         }
-
-     }
+    }
 }
