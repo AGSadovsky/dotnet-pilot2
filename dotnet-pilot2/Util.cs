@@ -3,6 +3,7 @@
     public sealed class Util(GameSettings gameSettings)
     {
         private GameSettings _gameSettings = gameSettings;
+        private InputOutput _io = gameSettings.IO;
 
         public int GetNextPlayer(int currentPlayer)
         {
@@ -33,22 +34,22 @@
                     PrintTotalScore(archivedGameResults);
                     break;
                 default:
-                    Console.WriteLine(string.Format(Messages.UserCommandNotImplemented, userCommand));
+                    _io.WriteLine(string.Format(Messages.UserCommandNotImplemented, userCommand));
                     break;
             }
         }
 
-        private static void PrintWords(HashSet<string> dictionary)
+        private void PrintWords(HashSet<string> dictionary)
         {
-            Console.WriteLine(Messages.CurrentGameWords);
+            _io.WriteLine(Messages.CurrentGameWords);
             foreach (var word in dictionary)
-                Console.WriteLine(word);
+                _io.WriteLine(word);
         }
 
         ///<summary>
         ///Prints number of wins for current game players
         ///</summary>
-        private static void PrintScore(List<GameResult> archivedGameResults, List<Player> players)
+        private void PrintScore(List<GameResult> archivedGameResults, List<Player> players)
         {
             Dictionary<string, int> winners = new(2);
 
@@ -68,15 +69,15 @@
                 }
             }
 
-            Console.WriteLine(Messages.CurrentPlayersStatistics);
+            _io.WriteLine(Messages.CurrentPlayersStatistics);
             foreach (var winner in winners)
-                Console.WriteLine(string.Format(Messages.TotalScore, winner.Key, winner.Value));
+                _io.WriteLine(string.Format(Messages.TotalScore, winner.Key, winner.Value));
         }
 
         ///<summary>
         ///Prints leaderboard in descending order
         ///</summary>
-        private static void PrintTotalScore(List<GameResult> archivedGameResults)
+        private void PrintTotalScore(List<GameResult> archivedGameResults)
         {
             Dictionary<string, int> winners = new(archivedGameResults.Count);
             foreach (var result in archivedGameResults)
@@ -85,9 +86,9 @@
                     winners[result.Winner]++;
             }
 
-            Console.WriteLine(Messages.Leaderboard);
+            _io.WriteLine(Messages.Leaderboard);
             foreach (var winner in winners.OrderByDescending(winner => winner.Value))
-                Console.WriteLine($"{winner.Key}: {winner.Value}");
+                _io.WriteLine($"{winner.Key}: {winner.Value}");
         }
     }
 }

@@ -2,7 +2,7 @@
 {
     public sealed class UserWord
     {
-        private string _userWord;
+        private readonly string _userWord;
 
         public UserWord(string userWord)
         {
@@ -16,7 +16,7 @@
 
         public bool IsCommand()
         {
-            return _userWord.StartsWith("/");
+            return _userWord.StartsWith('/');
         }
 
         public bool IsNotEmpty()

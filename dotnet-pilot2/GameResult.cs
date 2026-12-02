@@ -18,7 +18,7 @@ namespace DotnetPilot2
         [JsonPropertyName("winner")]
         public string Winner { get; set; } = string.Empty;
         
-        private string _filePath = "wordGameStats.json";
+        private readonly string _filePath = "wordGameStats.json";
         private readonly JsonSerializerOptions _options = new()
         {
             WriteIndented = true,

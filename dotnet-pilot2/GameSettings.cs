@@ -2,13 +2,14 @@
 
 namespace DotnetPilot2
 {
-    public class GameSettings
+    public sealed class GameSettings
     {
         public int PlayersNumber { get; } = 2;
         public int TimerDurationMs { get; } = 5000;
         public int MinWordLength { get; } = 8;
         public int MaxWordLength { get; } = 30;
         public List<Player> players = [];
+        public InputOutput IO;
 
         private static void ChangeLanguage(string cultureName)
         {
@@ -21,14 +22,16 @@ namespace DotnetPilot2
             CultureInfo.DefaultThreadCurrentUICulture = culture;
         }
 
-        public GameSettings()
+        public GameSettings(InputOutput io)
         {
+            IO = io;
+
             bool isLanguageSelected = false;
             while (!isLanguageSelected)
             {
-                Console.WriteLine(Messages.ChooseLang);
-                Console.Write("> ");
-                string? choice = Console.ReadLine();
+                IO.WriteLine(Messages.ChooseLang);
+                IO.Write("> ");
+                string? choice = IO.ReadLine();
 
                 switch (choice)
                 {
@@ -41,16 +44,16 @@ namespace DotnetPilot2
                         isLanguageSelected = true;
                         break;
                     default:
-                        Console.WriteLine("Invalid input\n");
+                        IO.WriteLine("Invalid input\n");
                         continue;
                 }
 
                 InitializePlayers();
 
-                Console.WriteLine("-----------------------------------------");
-                Console.WriteLine(Messages.Greeting);
-                Console.WriteLine(string.Format(Messages.GameRules, TimerDurationMs / 1000));
-                Console.WriteLine("-----------------------------------------\n");
+                IO.WriteLine("-----------------------------------------");
+                IO.WriteLine(Messages.Greeting);
+                IO.WriteLine(string.Format(Messages.GameRules, TimerDurationMs / 1000));
+                IO.WriteLine("-----------------------------------------\n");
             }
         }
 
@@ -58,8 +61,8 @@ namespace DotnetPilot2
         {
             for (int playerNumber = 0; playerNumber < PlayersNumber; playerNumber++)
             {
-                Console.Write(string.Format(Messages.PlayerIntroduce, playerNumber + 1));
-                string? playerName = Console.ReadLine();
+                IO.Write(string.Format(Messages.PlayerIntroduce, playerNumber + 1));
+                string? playerName = IO.ReadLine();
 
                 if (string.IsNullOrEmpty(playerName))
                     playerName = Messages.Player + " " + (playerNumber + 1);

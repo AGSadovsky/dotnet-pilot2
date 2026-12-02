@@ -1,6 +1,5 @@
 ﻿using DotnetPilot2;
 using System.Runtime.InteropServices;
-using System.Text;
 
 internal sealed class Program
 {
@@ -22,23 +21,21 @@ internal sealed class Program
 
     private static async Task Main(string[] args)
     {
-        Console.OutputEncoding = Encoding.UTF8;
-        Console.InputEncoding = Encoding.UTF8;
-
-        var gameSettings = new GameSettings();
+        var io = new ConsoleInputOutput();
+        var gameSettings = new GameSettings(io);
         var players = gameSettings.players;
         var util = new Util(gameSettings);
 
-        Console.WriteLine(string.Format(Messages.BaseWordEnter, gameSettings.MinWordLength, gameSettings.MaxWordLength));
-        var baseWord = new BaseWord(Console.ReadLine() ?? string.Empty, gameSettings);
+        io.WriteLine(string.Format(Messages.BaseWordEnter, gameSettings.MinWordLength, gameSettings.MaxWordLength));
+        var baseWord = new BaseWord(io.ReadLine() ?? string.Empty, gameSettings);
 
         if (baseWord.IsValid())
         {
-            Console.WriteLine(string.Format(Messages.BaseWordInfo, baseWord.Get()));
+            io.WriteLine(string.Format(Messages.BaseWordInfo, baseWord.Get()));
             await StartGame(baseWord.Get());
         }
         else
-            Console.WriteLine(Messages.InitialCriteriaError);
+            io.WriteLine(Messages.InitialCriteriaError);
 
         async Task StartGame(string validBaseWord)
         {
@@ -86,7 +83,7 @@ internal sealed class Program
             //play until a user enters an incorrect word or the timer is up
             while (canContinueGame)
             {
-                Console.WriteLine(string.Format(Messages.PlayerTurn, players[currentPlayerId].GetName()));
+                io.WriteLine(string.Format(Messages.PlayerTurn, players[currentPlayerId].GetName()));
 
                 var consoleReader = new ConsoleReaderOnTimer(gameSettings.TimerDurationMs);
                 string? input = consoleReader.ReadLine();
@@ -94,7 +91,7 @@ internal sealed class Program
                 if (input is null)
                 {
                     canContinueGame = false;
-                    Console.Write($"\n{Messages.TimeIsUp}");
+                    io.Write($"\n{Messages.TimeIsUp}");
                     continue;
                 }
 
@@ -107,7 +104,7 @@ internal sealed class Program
                 else
                 {
                     canContinueGame = userInput.IsValid(dictionary, baseWordLetters, out string errorMessage);
-                    Console.Write(errorMessage);
+                    io.Write(errorMessage);
 
                     if (canContinueGame)
                         currentPlayerId = util.GetNextPlayer(currentPlayerId);
@@ -115,7 +112,7 @@ internal sealed class Program
             }
 
             await SaveGameResults(currentPlayerId);
-            Console.Write($"\n{string.Format(Messages.PlayerLost, players[currentPlayerId].GetName())}");
+            io.Write($"\n{string.Format(Messages.PlayerLost, players[currentPlayerId].GetName())}");
         }
     }
 }
